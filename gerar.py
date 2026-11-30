@@ -24,7 +24,8 @@ FAMILIAS = {"bolsa": "Bolsas", "acessorio": "Acessórios", "vestuario": "Vestuá
 
 
 def kiwify(cod):
-    return "https://pay.kiwify.com.br/" + cod
+    # aceita o código do checkout ou o endereço inteiro que a Aline mandar
+    return cod if cod.startswith("http") else "https://pay.kiwify.com.br/" + cod
 
 
 def post(cod):
@@ -43,6 +44,10 @@ def zap(nome):
 # (id, nome, tipo, família, foto de origem, código do post ou None, descrição, materiais, extra)
 PECAS = [
     # ---- Aulas completas (Kiwify)
+    # nome, descrição e link mandados pela Aline no WhatsApp (30/11/2026)
+    ("baguete-simone", "Bolsa Baguete Simone", "aula", "bolsa", "img/baguete-simone.jpg", None,
+     "Bolsa estruturada com alças de couro e cinto com fivelas douradas. Aula completa, com acesso vitalício, para aprender no seu ritmo.",
+     [], "https://pay.kiwify.com.br/7eiEL6i"),
     ("renda-do-mar", "Bolsa Renda do Mar", "aula", "bolsa", "img/renda-do-mar.jpg", "DMyhUsAJ64d",
      "O design que chamou atenção na Mega Artesanal. Feita com fio Poli da Fischer Fios.", [], "lbtPq6Y"),
     ("renda", "Bolsa Renda", "aula", "bolsa", "img/renda.jpg", "DcHHAK0FsFn",
@@ -150,9 +155,10 @@ def e(t):
 
 SAIDA = os.path.join(RAIZ, "docs")
 
-# As seis aulas pagas abrem a página como "looks" em tela cheia.
+# As aulas pagas abrem a página como "looks" em tela cheia, na ordem desta lista.
 # (id, foto de origem, recorte do ffmpeg ou None, composição, nome em linhas)
 LOOKS = [
+    ("baguete-simone", "img/baguete-simone.jpg", "crop=900:1120:0:200", "dir", ["Baguete", "Simone"]),
     ("renda-do-mar", "img/renda-do-mar.jpg", None, "esq", ["Renda", "do Mar"]),
     ("renda", "img/renda.jpg", "crop=900:1010:0:590", "dir", ["Bolsa", "Renda"]),
     ("miauzinha", "img/miauzinha.jpg", None, "esq", ["Miauzinha"]),
@@ -243,7 +249,7 @@ def monta():
 
 
 def destaques(fichas):
-    """As seis aulas pagas como receitas em destaque, para o modelo de revista."""
+    """As aulas pagas como receitas em destaque, para o modelo de revista."""
     out = []
     for i, (pid, _o, _r, _c, _l) in enumerate(LOOKS):
         f = fichas[pid]

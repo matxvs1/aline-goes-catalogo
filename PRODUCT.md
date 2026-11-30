@@ -32,7 +32,7 @@ Every piece is an original design by Aline Goes, and she teaches each one hersel
 
 ## Capabilities and Constraints
 
-- 42 pieces in four groups: 6 paid lessons, 12 free lessons, 18 tutorials, 6 made-to-order pieces. Three families: bags, accessories, clothing.
+- 43 pieces in four groups: 7 paid lessons, 12 free lessons, 18 tutorials, 6 made-to-order pieces. Three families: bags, accessories, clothing.
 - Filter by group and by family, search by name, and a detail sheet per piece with description, materials and the action button.
 - Prices are not shown: current prices were not confirmed.
 - Direct video links for the 12 free lessons are not known yet. Open decision: Aline supplies them.
@@ -46,7 +46,7 @@ None fixed. The user released name treatment, colour and style for a new proposa
 
 - 119 Instagram posts with captions, collected 2026-11-18. Cover images in `dados/capas/`.
 - Product photos from the Kiwify checkout pages in `img/`.
-- Real links: six Kiwify checkouts, WhatsApp (82) 98163-7859, YouTube `@Donamiiau`, Instagram `@donamiiau`.
+- Real links: seven Kiwify checkouts, WhatsApp (82) 98163-7859, YouTube `@Donamiiau`, Instagram `@donamiiau`.
 - Not on hand, never to be fabricated: prices, testimonials, student counts, clean product photography for most pieces (covers carry her own lettering).
 
 ## Product Principles
