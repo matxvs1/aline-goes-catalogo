@@ -149,6 +149,20 @@ PECAS = [
 ]
 
 
+# ---- Página "loja" (docs/loja/): pedido da Aline em 01/12/2026
+# Sites parceiros: (o que se compra lá, nome, endereço). Os dois vieram do pedido dela.
+# O endereço de acessórios que ela digitou (coramoracessorios, sem o "u") não existe;
+# o que responde é o da Couramor, marca que ela cita nas legendas. Confirmar com ela.
+PARCEIROS = [
+    ("Compra de acessórios", "Couramor Acessórios", "https://www.couramoracessorios.com.br"),
+    ("Compra de fios", "Fischer Fios", "https://www.fischerfios.com.br"),
+]
+# Artesãos parceiros: (nome, descrição curta, foto de origem ou None, endereço, rótulo do link).
+# Vazia até a Aline mandar os nomes. Enquanto estiver vazia, a página mostra cartões
+# marcados como "espaço reservado". Nada aqui pode ser inventado.
+ARTESAOS = []
+
+
 def e(t):
     return html.escape(t, quote=True)
 
@@ -267,6 +281,68 @@ def destaques(fichas):
     return "".join(out)
 
 
+def externo(url):
+    return f'href="{e(url)}" target="_blank" rel="noopener"'
+
+
+def carrosseis(fichas):
+    """Um carrossel por tipo, na ordem de TIPOS (as aulas pagas primeiro), para o modelo de loja."""
+    out = {}
+    for tipo, (selo, _plural, _frase) in TIPOS.items():
+        itens = []
+        for pid, nome, t, _fam, _origem, _cod, desc, _mat, _extra in PECAS:
+            if t != tipo:
+                continue
+            f = fichas[pid]
+            rotulo, url = f["acoes"][0]["r"], f["acoes"][0]["u"]
+            texto = f'<p class="c-desc">{e(desc)}</p>' if (desc and tipo == "aula") else ""
+            itens.append(
+                f'<li class="cartao" data-id="{pid}">'
+                f'<div class="c-foto"><img src="{f["foto"]}" alt="{e(nome)}, peça de crochê de Aline Goes" loading="lazy" width="800" height="1000">'
+                f'<span class="selo">{e(selo)}</span></div>'
+                f'<div class="c-texto"><h3 class="c-nome">{e(nome)}</h3>{texto}'
+                f'<a class="botao{"" if tipo == "aula" else " contorno"}" {externo(url)} aria-label="{e(rotulo + ": " + nome)}">{e(rotulo)}</a></div></li>')
+        out[tipo] = "".join(itens)
+    return out
+
+
+def parceiros_html():
+    return "".join(
+        f'<li><a class="parceiro" {externo(url)}><span class="p-oque">{e(oque)}</span>'
+        f'<span class="p-nome">{e(nome)}</span>'
+        f'<span class="p-url">{e(url.split("//")[1])}</span></a></li>'
+        for oque, nome, url in PARCEIROS)
+
+
+def artesaos_html():
+    if not ARTESAOS:
+        vago = ('<li class="artesao vago"><span class="a-foto" aria-hidden="true"></span>'
+                '<span class="a-nome">Espaço reservado</span>'
+                '<span class="a-desc">Aguardando o nome, a foto e o link que a Aline vai mandar.</span></li>')
+        return vago * 3
+    out = []
+    for nome, desc, origem, url, rotulo in ARTESAOS:
+        if origem:
+            destino = "artesaos/" + os.path.splitext(os.path.basename(origem))[0] + ".jpg"
+            ffmpeg(origem, os.path.join(SAIDA, destino), "scale='min(480,iw)':-2")
+            foto = f'<span class="a-foto"><img src="{destino}" alt="{e(nome)}" loading="lazy"></span>'
+        else:
+            foto = f'<span class="a-foto" aria-hidden="true">{e(nome[:1])}</span>'
+        out.append(f'<li class="artesao">{foto}<span class="a-nome">{e(nome)}</span>'
+                   f'<span class="a-desc">{e(desc)}</span>'
+                   f'<a class="a-link" {externo(url)} aria-label="{e(rotulo + " de " + nome)}">{e(rotulo)}</a></li>')
+    return "".join(out)
+
+
+def rodape_html():
+    sites = "".join(f'<li><a {externo(url)}>{e(nome)}</a></li>' for _o, nome, url in PARCEIROS)
+    if ARTESAOS:
+        art = "".join(f'<li><a {externo(url)}>{e(nome)}</a></li>' for nome, _d, _f, url, _r in ARTESAOS)
+    else:
+        art = '<li><a href="#artesaos">Ver a seção (aguardando nomes)</a></li>'
+    return sites, art
+
+
 def grava(modelo_nome, pasta, prefixo, partes):
     modelo = open(os.path.join(RAIZ, modelo_nome), encoding="utf-8").read()
     pagina = modelo
@@ -274,7 +350,7 @@ def grava(modelo_nome, pasta, prefixo, partes):
         pagina = pagina.replace("{{" + chave + "}}", valor)
     assert "{{" not in pagina, "sobrou marcador em " + modelo_nome
     if prefixo:
-        for d in ("fotos/", "looks/", "fonts/"):
+        for d in ("fotos/", "looks/", "fonts/", "artesaos/"):
             pagina = pagina.replace('"' + d, '"' + prefixo + d).replace("(\"" + d, "(\"" + prefixo + d)
     destino = os.path.join(SAIDA, pasta)
     os.makedirs(destino, exist_ok=True)
@@ -295,6 +371,13 @@ def main():
             shutil.copy(os.path.join(RAIZ, "fonts", f), os.path.join(SAIDA, "fonts", f))
     grava("modelo-lookbook.html", "", "", partes)
     grava("modelo-revista.html", "revista", "../", partes)
+    car = carrosseis(fichas)
+    sites, art = rodape_html()
+    partes.update({"CAR_AULA": car["aula"], "CAR_GRATIS": car["gratis"], "CAR_TUTORIAL": car["tutorial"],
+                   "CAR_ENCOMENDA": car["encomenda"], "PARCEIROS": parceiros_html(),
+                   "ARTESAOS": artesaos_html(), "RODAPE_SITES": sites, "RODAPE_ARTESAOS": art,
+                   "ZAP": ZAP, "IG": IG, "YT": YT})
+    grava("modelo-loja.html", "loja", "../", partes)
     open(os.path.join(SAIDA, ".nojekyll"), "w").write("")
     print(len(PECAS), "peças;", conta)
 
