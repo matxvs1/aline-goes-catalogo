@@ -149,18 +149,18 @@ PECAS = [
 ]
 
 
-# ---- Página "loja" (docs/loja/): pedido da Aline em 01/12/2026
-# Sites parceiros: (o que se compra lá, nome, endereço). Os dois vieram do pedido dela.
-# O endereço de acessórios que ela digitou (coramoracessorios, sem o "u") não existe;
-# o que responde é o da Couramor, marca que ela cita nas legendas. Confirmar com ela.
+# ---- Página "loja" (docs/loja/): pedidos da Aline em 01/12/2026
+# Sites parceiros: (o que se compra lá, nome, endereço, logo em img/parceiros/, fundo do cartão).
+# Couramor e Fischer vieram do primeiro pedido; o endereço da Couramor (com "u") ela confirmou
+# às 19h04 de 01/12, no mesmo pedido em que incluiu a Altero. Os logos são os dos próprios sites
+# deles (baixados em 02/12/2026). O da Fischer é branco, por isso o cartão dela é escuro.
+# O rótulo da Altero sai do site dela: loja de metais para bolsas, confecção e bijuteria.
 PARCEIROS = [
-    ("Compra de acessórios", "Couramor Acessórios", "https://www.couramoracessorios.com.br"),
-    ("Compra de fios", "Fischer Fios", "https://www.fischerfios.com.br"),
+    ("Compra de acessórios", "Couramor Acessórios", "https://www.couramoracessorios.com.br", "couramor.png", "claro"),
+    ("Compra de fios", "Fischer Fios", "https://www.fischerfios.com.br", "fischer.png", "escuro"),
+    ("Compra de metais para bolsas", "Altero", "https://www.altero.com.br", "altero.png", "claro"),
 ]
-# Artesãos parceiros: (nome, descrição curta, foto de origem ou None, endereço, rótulo do link).
-# Vazia até a Aline mandar os nomes. Enquanto estiver vazia, a página mostra cartões
-# marcados como "espaço reservado". Nada aqui pode ser inventado.
-ARTESAOS = []
+# A seção de artesãos parceiros saiu a pedido dela (01/12, 19h04): "vou pensar melhor sobre o assunto".
 
 
 def e(t):
@@ -307,40 +307,41 @@ def carrosseis(fichas):
 
 
 def parceiros_html():
-    return "".join(
-        f'<li><a class="parceiro" {externo(url)}><span class="p-oque">{e(oque)}</span>'
-        f'<span class="p-nome">{e(nome)}</span>'
-        f'<span class="p-url">{e(url.split("//")[1])}</span></a></li>'
-        for oque, nome, url in PARCEIROS)
-
-
-def artesaos_html():
-    if not ARTESAOS:
-        vago = ('<li class="artesao vago"><span class="a-foto" aria-hidden="true"></span>'
-                '<span class="a-nome">Espaço reservado</span>'
-                '<span class="a-desc">Aguardando o nome, a foto e o link que a Aline vai mandar.</span></li>')
-        return vago * 3
     out = []
-    for nome, desc, origem, url, rotulo in ARTESAOS:
-        if origem:
-            destino = "artesaos/" + os.path.splitext(os.path.basename(origem))[0] + ".jpg"
-            ffmpeg(origem, os.path.join(SAIDA, destino), "scale='min(480,iw)':-2")
-            foto = f'<span class="a-foto"><img src="{destino}" alt="{e(nome)}" loading="lazy"></span>'
-        else:
-            foto = f'<span class="a-foto" aria-hidden="true">{e(nome[:1])}</span>'
-        out.append(f'<li class="artesao">{foto}<span class="a-nome">{e(nome)}</span>'
-                   f'<span class="a-desc">{e(desc)}</span>'
-                   f'<a class="a-link" {externo(url)} aria-label="{e(rotulo + " de " + nome)}">{e(rotulo)}</a></li>')
+    for oque, nome, url, logo, fundo in PARCEIROS:
+        w, h = tamanho_png(os.path.join(RAIZ, "img", "parceiros", logo))
+        out.append(
+            f'<li><a class="parceiro p-{fundo}" {externo(url)} aria-label="{e(nome + ": " + oque.lower() + " (abre o site)")}">'
+            f'<span class="p-logo"><img src="parceiros/{logo}" alt="{e(nome)}" width="{w}" height="{h}" loading="lazy"></span>'
+            f'<span class="p-oque">{e(oque)}</span></a></li>')
     return "".join(out)
 
 
+def tamanho_png(caminho):
+    with open(caminho, "rb") as f:
+        cab = f.read(24)
+    return int.from_bytes(cab[16:20], "big"), int.from_bytes(cab[20:24], "big")
+
+
+def banner_html(fichas):
+    """Faixa do topo da loja: as aulas pagas passando, uma por vez (pedido de 01/12)."""
+    out = []
+    for i, (pid, _o, _r, _c, _l) in enumerate(LOOKS):
+        f = fichas[pid]
+        carga = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
+        out.append(
+            f'<li class="slide{" ativo" if i == 0 else ""}" data-i="{i}"{"" if i == 0 else " aria-hidden=\"true\""}>'
+            f'<img src="looks/{pid}.jpg" alt="{e(f["nome"])}, aula de crochê de Aline Goes" {carga}>'
+            f'<div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">{e(f["nome"])}</p>'
+            f'<a class="botao" {externo(f["acoes"][0]["u"])} tabindex="{0 if i == 0 else -1}">Comprar a aula</a></div></li>')
+    pontos = "".join(
+        f'<button type="button" class="ponto" data-i="{i}" aria-label="{e(fichas[pid]["nome"])}"{" aria-current=\"true\"" if i == 0 else ""}><span></span></button>'
+        for i, (pid, *_r) in enumerate(LOOKS))
+    return "".join(out), pontos
+
+
 def rodape_html():
-    sites = "".join(f'<li><a {externo(url)}>{e(nome)}</a></li>' for _o, nome, url in PARCEIROS)
-    if ARTESAOS:
-        art = "".join(f'<li><a {externo(url)}>{e(nome)}</a></li>' for nome, _d, _f, url, _r in ARTESAOS)
-    else:
-        art = '<li><a href="#artesaos">Ver a seção (aguardando nomes)</a></li>'
-    return sites, art
+    return "".join(f'<li><a {externo(url)}>{e(nome)}</a></li>' for _o, nome, url, _l, _f in PARCEIROS)
 
 
 def grava(modelo_nome, pasta, prefixo, partes):
@@ -350,7 +351,7 @@ def grava(modelo_nome, pasta, prefixo, partes):
         pagina = pagina.replace("{{" + chave + "}}", valor)
     assert "{{" not in pagina, "sobrou marcador em " + modelo_nome
     if prefixo:
-        for d in ("fotos/", "looks/", "fonts/", "artesaos/"):
+        for d in ("fotos/", "looks/", "fonts/", "parceiros/"):
             pagina = pagina.replace('"' + d, '"' + prefixo + d).replace("(\"" + d, "(\"" + prefixo + d)
     destino = os.path.join(SAIDA, pasta)
     os.makedirs(destino, exist_ok=True)
@@ -372,10 +373,13 @@ def main():
     grava("modelo-lookbook.html", "", "", partes)
     grava("modelo-revista.html", "revista", "../", partes)
     car = carrosseis(fichas)
-    sites, art = rodape_html()
+    slides, pontos = banner_html(fichas)
+    os.makedirs(os.path.join(SAIDA, "parceiros"), exist_ok=True)
+    for _o, _n, _u, logo, _f in PARCEIROS:
+        shutil.copy(os.path.join(RAIZ, "img", "parceiros", logo), os.path.join(SAIDA, "parceiros", logo))
     partes.update({"CAR_AULA": car["aula"], "CAR_GRATIS": car["gratis"], "CAR_TUTORIAL": car["tutorial"],
                    "CAR_ENCOMENDA": car["encomenda"], "PARCEIROS": parceiros_html(),
-                   "ARTESAOS": artesaos_html(), "RODAPE_SITES": sites, "RODAPE_ARTESAOS": art,
+                   "BANNER": slides, "BANNER_PONTOS": pontos, "RODAPE_SITES": rodape_html(),
                    "ZAP": ZAP, "IG": IG, "YT": YT})
     grava("modelo-loja.html", "loja", "../", partes)
     open(os.path.join(SAIDA, ".nojekyll"), "w").write("")

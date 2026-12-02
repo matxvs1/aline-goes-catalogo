@@ -48,8 +48,8 @@ ul{list-style:none;padding:0}
 
 /* Faixa de contato */
 .faixa{background:var(--tinta);color:var(--osso)}
-.faixa .largura{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:38px}
-.faixa a{display:inline-flex;align-items:center;min-height:38px;text-decoration:none}
+.faixa .largura{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+.faixa a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .faixa a:hover{text-decoration:underline}
 .faixa ul{display:flex;gap:20px}
 .faixa span{white-space:nowrap}
@@ -58,7 +58,7 @@ ul{list-style:none;padding:0}
 /* Cabeçalho com menu */
 .topo{position:sticky;top:0;z-index:20;background:var(--osso);border-bottom:1px solid var(--fio)}
 .topo .largura{display:grid;gap:0}
-.marca{display:flex;align-items:baseline;gap:12px;padding-block:10px 4px;text-decoration:none}
+.marca{display:flex;align-items:baseline;gap:12px;min-height:44px;padding-block:10px 4px;text-decoration:none}
 .marca b{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1;letter-spacing:-.01em}
 .marca span{color:var(--tinta-2)}
 .menu{margin-inline:calc(var(--borda) * -1);overflow-x:auto;scrollbar-width:none}
@@ -72,6 +72,34 @@ ul{list-style:none;padding:0}
   .menu{margin:0;overflow:visible;justify-self:end}
   .menu ul{padding:0}
 }
+
+/* Faixa do topo: as aulas pagas passando (pedido de 01/12) */
+.banner{position:relative;background:var(--tinta);color:var(--osso)}
+.slides{position:relative;height:min(118vw,640px)}
+@media (min-width:700px){.slides{height:min(62vw,560px)}}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s}
+.slide.ativo{opacity:1;visibility:visible;transition:opacity 1.2s ease}
+.slide img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(19 21 23/0) 45%,rgb(19 21 23/.78) 100%);pointer-events:none}
+.slide-texto{position:absolute;z-index:1;left:var(--borda);right:var(--borda);bottom:64px;display:grid;gap:8px;justify-items:start;max-width:1280px}
+@media (min-width:1360px){.slide-texto{left:calc((100vw - 1280px) / 2 + var(--borda))}}
+/* no computador a foto (que é em pé) fica à direita, inteira, e o nome à esquerda */
+@media (min-width:700px){
+  .slide img{position:absolute;right:0;top:0;width:52%;object-position:50% 40%}
+  .slide::after{background:linear-gradient(90deg,var(--tinta) 48%,rgb(19 21 23/0) 62%)}
+  .slide-texto{bottom:auto;top:50%;transform:translateY(-50%);right:auto;max-width:42%;gap:12px}
+}
+.slide-nome{font-family:var(--display);font-weight:500;font-size:clamp(2.1rem,9vw,4rem);line-height:1;letter-spacing:-.01em;text-wrap:balance}
+.banner-ctrl{position:absolute;z-index:2;left:0;right:0;bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.pontos{display:flex;flex-wrap:wrap}
+.ponto{width:32px;height:44px;display:grid;place-items:center}
+.ponto span{width:8px;height:8px;border-radius:50%;background:rgb(241 241 238/.45);transition:background-color .3s,transform .3s}
+.ponto[aria-current="true"] span{background:var(--osso);transform:scale(1.35)}
+.pausa{width:44px;height:44px;display:grid;place-items:center;color:var(--osso)}
+.pausa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.pausa .i-toca{display:none;fill:currentColor;stroke:none}
+.pausa[aria-pressed="true"] .i-pausa{display:none}
+.pausa[aria-pressed="true"] .i-toca{display:block}
 
 /* Apresentação: foto da Aline e texto curto */
 .ola{display:grid;gap:18px;padding-block:16px 40px}
@@ -129,26 +157,16 @@ ul{list-style:none;padding:0}
 .bloco{padding-block:52px 12px}
 .bloco h2{font-family:var(--display);font-weight:500;font-size:clamp(1.9rem,7vw,3rem);line-height:1.05;letter-spacing:-.01em}
 .bloco .abre{color:var(--tinta-2);margin-top:6px;max-width:52ch}
-.parceiros{display:grid;gap:14px;margin-top:22px}
-.parceiro{display:grid;gap:4px;padding:22px 20px;border:1px solid var(--tinta);text-decoration:none;background:var(--folha);transition:background-color .25s,color .25s}
-.parceiro:hover{background:var(--tinta);color:var(--osso)}
-.parceiro:hover .p-oque,.parceiro:hover .p-url{color:inherit}
-.p-oque{font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--acento)}
-.p-nome{font-family:var(--display);font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.1}
-.p-url{color:var(--tinta-2);overflow-wrap:anywhere}
-.p-url::after{content:" ↗"}
-@media (min-width:700px){.parceiros{grid-template-columns:1fr 1fr;gap:20px}}
-
-/* Artesãos parceiros */
-.artesaos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px 20px;margin-top:26px}
-.artesao{display:grid;justify-items:center;text-align:center;gap:6px;align-content:start}
-.a-foto{width:132px;height:132px;border-radius:50%;overflow:hidden;background:var(--osso-2);display:grid;place-items:center;font-family:var(--display);font-size:3rem;margin-bottom:8px}
-.a-foto img{width:100%;height:100%;object-fit:cover}
-.a-nome{font-family:var(--display);font-size:1.45rem;line-height:1.15}
-.a-desc{color:var(--tinta-2);max-width:30ch;font-size:.95rem}
-.a-link{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--acento)}
-.artesao.vago .a-foto{background:transparent;border:1px dashed var(--tinta-2)}
-.artesao.vago .a-nome{color:var(--tinta-2);font-style:italic}
+.parceiros{display:grid;gap:12px;margin-top:22px}
+.parceiro{display:grid;grid-template-rows:1fr auto;justify-items:center;gap:12px;min-height:150px;padding:26px 20px 16px;border:1px solid var(--fio);text-decoration:none;background:var(--folha);transition:border-color .25s,transform .4s var(--lento)}
+.parceiro:hover{border-color:var(--tinta);transform:translateY(-2px)}
+.p-escuro{background:var(--tinta);border-color:var(--tinta)}
+.p-escuro .p-oque{color:var(--osso)}
+.p-logo{display:grid;place-items:center;width:100%;min-height:64px}
+.p-logo img{width:auto;height:auto;max-width:min(100%,260px);max-height:56px}
+.p-oque{font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-2)}
+.p-oque::after{content:" ↗"}
+@media (min-width:700px){.parceiros{grid-template-columns:repeat(3,1fr);gap:18px}}
 
 /* Chamada de contato */
 .chama{margin-top:56px;background:var(--tinta);color:var(--osso)}
@@ -166,7 +184,35 @@ ul{list-style:none;padding:0}
 .pe .dado{color:var(--tinta-2);margin-left:8px;font-size:.9rem}
 .pe .fim{margin-top:30px;padding-top:16px;border-top:1px solid var(--fio);color:var(--tinta-2);font-size:.88rem}
 @media (min-width:600px){.pe-colunas{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1000px){.pe-colunas{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1000px){.pe-colunas{grid-template-columns:repeat(3,1fr)}}
+
+/* Celular: o menu rola de lado (com a borda esmaecida avisando), deslizar troca o carrossel,
+   dois cartões por tela nas vitrines menores e botões da apresentação lado a lado. */
+@media (max-width:899px){
+  .menu{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+  .marca b{font-size:1.5rem}
+}
+@media (max-width:699px){
+  html{scroll-padding-top:100px}
+  .setas{display:none}
+  .v-cab{margin-bottom:12px}
+  .v-cab h2{font-size:clamp(1.7rem,8vw,2.2rem)}
+  .vitrine.principal .v-cab h2{font-size:clamp(2rem,10vw,2.6rem)}
+  .vitrine{padding-block:28px 4px}
+  .vitrine.principal{padding-block:32px 24px}
+  .trilho{gap:10px;padding-bottom:14px}
+  .cartao{width:44vw}
+  .principal .cartao{width:72vw}
+  .c-texto{padding:10px 10px 12px;gap:6px}
+  .c-nome{font-size:1.12rem}
+  .principal .c-nome{font-size:1.4rem}
+  .c-texto .botao{min-height:44px;font-size:.72rem;letter-spacing:.04em;padding-inline:8px}
+  .selo{left:6px;top:6px;padding:4px 7px;font-size:.62rem}
+  .ola{padding-block:24px 32px}
+  .ola-acoes{display:grid;grid-template-columns:1fr 1fr}
+  .ola-acoes .botao{padding-inline:10px;font-size:.78rem}
+  .bloco{padding-block:40px 8px}
+}
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.trilho{scroll-behavior:auto}}
 </style>
@@ -194,7 +240,6 @@ ul{list-style:none;padding:0}
         <li><a href="#tutoriais">Tutoriais</a></li>
         <li><a href="#encomendas">Sob encomenda</a></li>
         <li><a href="#parceiros">Parceiros</a></li>
-        <li><a href="#artesaos">Artesãos</a></li>
         <li><a href="#contato">Contato</a></li>
       </ul>
     </nav>
@@ -202,15 +247,23 @@ ul{list-style:none;padding:0}
 </header>
 
 <main id="inicio">
+  <section class="banner" aria-roledescription="carrossel" aria-label="Aulas completas em destaque">
+    <ul class="slides"><li class="slide ativo" data-i="0"><img src="../looks/baguete-simone.jpg" alt="Bolsa Baguete Simone, aula de crochê de Aline Goes" fetchpriority="high"><div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">Bolsa Baguete Simone</p><a class="botao" href="https://pay.kiwify.com.br/7eiEL6i" target="_blank" rel="noopener" tabindex="0">Comprar a aula</a></div></li><li class="slide" data-i="1" aria-hidden="true"><img src="../looks/renda-do-mar.jpg" alt="Bolsa Renda do Mar, aula de crochê de Aline Goes" loading="lazy"><div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">Bolsa Renda do Mar</p><a class="botao" href="https://pay.kiwify.com.br/lbtPq6Y" target="_blank" rel="noopener" tabindex="-1">Comprar a aula</a></div></li><li class="slide" data-i="2" aria-hidden="true"><img src="../looks/renda.jpg" alt="Bolsa Renda, aula de crochê de Aline Goes" loading="lazy"><div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">Bolsa Renda</p><a class="botao" href="https://pay.kiwify.com.br/K7ZrxZI" target="_blank" rel="noopener" tabindex="-1">Comprar a aula</a></div></li><li class="slide" data-i="3" aria-hidden="true"><img src="../looks/miauzinha.jpg" alt="Bolsa Miauzinha, aula de crochê de Aline Goes" loading="lazy"><div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">Bolsa Miauzinha</p><a class="botao" href="https://pay.kiwify.com.br/sLcFo8O" target="_blank" rel="noopener" tabindex="-1">Comprar a aula</a></div></li><li class="slide" data-i="4" aria-hidden="true"><img src="../looks/maresia.jpg" alt="Bolsa Maresia, aula de crochê de Aline Goes" loading="lazy"><div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">Bolsa Maresia</p><a class="botao" href="https://pay.kiwify.com.br/BEK52jO" target="_blank" rel="noopener" tabindex="-1">Comprar a aula</a></div></li><li class="slide" data-i="5" aria-hidden="true"><img src="../looks/carteira-lorena.jpg" alt="Carteira Lorena, aula de crochê de Aline Goes" loading="lazy"><div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">Carteira Lorena</p><a class="botao" href="https://pay.kiwify.com.br/KbKF6MK" target="_blank" rel="noopener" tabindex="-1">Comprar a aula</a></div></li><li class="slide" data-i="6" aria-hidden="true"><img src="../looks/anastacia-bag.jpg" alt="Anastácia Bag, aula de crochê de Aline Goes" loading="lazy"><div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">Anastácia Bag</p><a class="botao" href="https://pay.kiwify.com.br/RqMRiBT" target="_blank" rel="noopener" tabindex="-1">Comprar a aula</a></div></li></ul>
+    <div class="banner-ctrl largura">
+      <div class="pontos" role="group" aria-label="Escolher a aula"><button type="button" class="ponto" data-i="0" aria-label="Bolsa Baguete Simone" aria-current="true"><span></span></button><button type="button" class="ponto" data-i="1" aria-label="Bolsa Renda do Mar"><span></span></button><button type="button" class="ponto" data-i="2" aria-label="Bolsa Renda"><span></span></button><button type="button" class="ponto" data-i="3" aria-label="Bolsa Miauzinha"><span></span></button><button type="button" class="ponto" data-i="4" aria-label="Bolsa Maresia"><span></span></button><button type="button" class="ponto" data-i="5" aria-label="Carteira Lorena"><span></span></button><button type="button" class="ponto" data-i="6" aria-label="Anastácia Bag"><span></span></button></div>
+      <button type="button" class="pausa" aria-pressed="false" aria-label="Pausar a troca das fotos"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-toca" d="M8 5l11 7-11 7z"/></svg></button>
+    </div>
+  </section>
+
   <section class="ola largura" aria-labelledby="ola-titulo">
-    <!-- Foto: a mesma que a revista já publica com a legenda "Aline Goes segurando a bolsa Renda do Mar".
-         Texto: o mesmo da seção "Quem faz" das páginas atuais. Trocar quando a Aline mandar foto e texto novos. -->
+    <!-- Texto: o que a Aline mandou em 01/12/2026 (19h04), sem mudar nada.
+         Foto: ainda a da revista ("Aline Goes segurando a bolsa Renda do Mar"). Trocar quando ela mandar a foto do topo. -->
     <div class="ola-foto"><img src="../looks/renda-do-mar.jpg" alt="Aline Goes segurando a bolsa Renda do Mar" width="1500" height="1802" fetchpriority="high"></div>
     <div class="ola-texto">
       <p class="miudo">Dona Miau, por Aline Goes</p>
       <h1 id="ola-titulo">Aline <em>Goes</em></h1>
-      <p class="lema">Entre técnica, criatividade e propósito.</p>
-      <p class="bio">Aline Goes é designer em crochê e idealizadora da marca Dona Miau. Ela se apresenta como crochêgenheira: desenha peças modernas e autorais e ensina cada uma delas em aula.</p>
+      <p class="lema">Designer em crochê e idealizadora da Dona Miau.</p>
+      <p class="bio">Sou movida pela criatividade e pelo desejo de transformar ideias em peças que carregam identidade. Encontrei no crochê uma forma de expressar minha essência, criando peças autorais que unem elegância, autenticidade e originalidade.</p>
       <p class="ola-acoes"><a class="botao" href="#aulas">Ver as aulas</a><a class="botao contorno" href="https://wa.me/5582981637859" target="_blank" rel="noopener">Falar no WhatsApp</a></p>
     </div>
   </section>
@@ -250,12 +303,7 @@ ul{list-style:none;padding:0}
   <section class="bloco largura" id="parceiros" aria-labelledby="t-parceiros">
     <h2 id="t-parceiros">Parceiros</h2>
     <p class="abre">Onde comprar o material das peças.</p>
-    <ul class="parceiros"><li><a class="parceiro" href="https://www.couramoracessorios.com.br" target="_blank" rel="noopener"><span class="p-oque">Compra de acessórios</span><span class="p-nome">Couramor Acessórios</span><span class="p-url">www.couramoracessorios.com.br</span></a></li><li><a class="parceiro" href="https://www.fischerfios.com.br" target="_blank" rel="noopener"><span class="p-oque">Compra de fios</span><span class="p-nome">Fischer Fios</span><span class="p-url">www.fischerfios.com.br</span></a></li></ul>
-  </section>
-
-  <section class="bloco largura" id="artesaos" aria-labelledby="t-artesaos">
-    <h2 id="t-artesaos">Artesãos parceiros</h2>
-    <ul class="artesaos"><li class="artesao vago"><span class="a-foto" aria-hidden="true"></span><span class="a-nome">Espaço reservado</span><span class="a-desc">Aguardando o nome, a foto e o link que a Aline vai mandar.</span></li><li class="artesao vago"><span class="a-foto" aria-hidden="true"></span><span class="a-nome">Espaço reservado</span><span class="a-desc">Aguardando o nome, a foto e o link que a Aline vai mandar.</span></li><li class="artesao vago"><span class="a-foto" aria-hidden="true"></span><span class="a-nome">Espaço reservado</span><span class="a-desc">Aguardando o nome, a foto e o link que a Aline vai mandar.</span></li></ul>
+    <ul class="parceiros"><li><a class="parceiro p-claro" href="https://www.couramoracessorios.com.br" target="_blank" rel="noopener" aria-label="Couramor Acessórios: compra de acessórios (abre o site)"><span class="p-logo"><img src="../parceiros/couramor.png" alt="Couramor Acessórios" width="600" height="77" loading="lazy"></span><span class="p-oque">Compra de acessórios</span></a></li><li><a class="parceiro p-escuro" href="https://www.fischerfios.com.br" target="_blank" rel="noopener" aria-label="Fischer Fios: compra de fios (abre o site)"><span class="p-logo"><img src="../parceiros/fischer.png" alt="Fischer Fios" width="560" height="99" loading="lazy"></span><span class="p-oque">Compra de fios</span></a></li><li><a class="parceiro p-claro" href="https://www.altero.com.br" target="_blank" rel="noopener" aria-label="Altero: compra de metais para bolsas (abre o site)"><span class="p-logo"><img src="../parceiros/altero.png" alt="Altero" width="112" height="38" loading="lazy"></span><span class="p-oque">Compra de metais para bolsas</span></a></li></ul>
   </section>
 
   <section class="chama" id="contato" aria-labelledby="t-contato">
@@ -287,11 +335,7 @@ ul{list-style:none;padding:0}
     </nav>
     <nav aria-labelledby="pe-3">
       <h2 id="pe-3">Sites parceiros</h2>
-      <ul><li><a href="https://www.couramoracessorios.com.br" target="_blank" rel="noopener">Couramor Acessórios</a></li><li><a href="https://www.fischerfios.com.br" target="_blank" rel="noopener">Fischer Fios</a></li></ul>
-    </nav>
-    <nav aria-labelledby="pe-4">
-      <h2 id="pe-4">Artesãos parceiros</h2>
-      <ul><li><a href="#artesaos">Ver a seção (aguardando nomes)</a></li></ul>
+      <ul><li><a href="https://www.couramoracessorios.com.br" target="_blank" rel="noopener">Couramor Acessórios</a></li><li><a href="https://www.fischerfios.com.br" target="_blank" rel="noopener">Fischer Fios</a></li><li><a href="https://www.altero.com.br" target="_blank" rel="noopener">Altero</a></li></ul>
     </nav>
   </div>
   <p class="fim">Aline Goes, Dona Miau. Design em crochê moderno e autoral.</p>
@@ -299,6 +343,53 @@ ul{list-style:none;padding:0}
 
 <script>
 (function () {
+  // Faixa do topo: troca a cada 5 s, para quando a pessoa passa o mouse, foca, toca no pausar,
+  // muda de aba ou pediu menos movimento no aparelho.
+  var banner = document.querySelector('.banner');
+  if (banner) {
+    var slides = [].slice.call(banner.querySelectorAll('.slide'));
+    var pontos = [].slice.call(banner.querySelectorAll('.ponto'));
+    var pausa = banner.querySelector('.pausa');
+    var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var atual = 0, timer = 0, parado = reduz, por_cima = false;
+    if (reduz) { pausa.setAttribute('aria-pressed', 'true'); pausa.setAttribute('aria-label', 'Passar as fotos'); }
+    function mostra(i) {
+      atual = (i + slides.length) % slides.length;
+      slides.forEach(function (s, j) {
+        var ativo = j === atual;
+        s.classList.toggle('ativo', ativo);
+        if (ativo) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+        var img = s.querySelector('img'); if (ativo && img.loading === 'lazy') img.loading = 'eager';
+        s.querySelector('a').tabIndex = ativo ? 0 : -1;
+      });
+      pontos.forEach(function (p, j) { if (j === atual) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
+    }
+    function agenda() {
+      clearTimeout(timer);
+      if (!parado && !por_cima && !document.hidden) timer = setTimeout(function () { mostra(atual + 1); agenda(); }, 5000);
+    }
+    pontos.forEach(function (p) { p.addEventListener('click', function () { mostra(Number(p.dataset.i)); agenda(); }); });
+    pausa.addEventListener('click', function () {
+      parado = !parado;
+      pausa.setAttribute('aria-pressed', parado ? 'true' : 'false');
+      pausa.setAttribute('aria-label', parado ? 'Passar as fotos' : 'Pausar a troca das fotos');
+      agenda();
+    });
+    banner.addEventListener('mouseenter', function () { por_cima = true; agenda(); });
+    banner.addEventListener('mouseleave', function () { por_cima = false; agenda(); });
+    banner.addEventListener('focusin', function () { por_cima = true; agenda(); });
+    banner.addEventListener('focusout', function () { por_cima = false; agenda(); });
+    document.addEventListener('visibilitychange', agenda);
+    var x0 = null;
+    banner.addEventListener('touchstart', function (ev) { x0 = ev.touches[0].clientX; }, { passive: true });
+    banner.addEventListener('touchend', function (ev) {
+      if (x0 === null) return;
+      var dx = ev.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { mostra(atual + (dx < 0 ? 1 : -1)); agenda(); }
+    });
+    agenda();
+  }
+
   var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   [].forEach.call(document.querySelectorAll('.vitrine'), function (v) {
     var trilho = v.querySelector('.trilho');
