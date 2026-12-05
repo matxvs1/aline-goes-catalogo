@@ -323,6 +323,11 @@ def tamanho_png(caminho):
     return int.from_bytes(cab[16:20], "big"), int.from_bytes(cab[20:24], "big")
 
 
+# Texto da capa no lugar do nome da peça (pedido da Aline, 04/12/2026: "onde está escrito
+# Baguete Simone, deixe apenas Aula da Bolsa Baguete").
+NOME_NA_CAPA = {"baguete-simone": "Aula da Bolsa Baguete"}
+
+
 def banner_html(fichas):
     """Faixa do topo da loja: as aulas pagas passando, uma por vez (pedido de 01/12)."""
     out = []
@@ -332,7 +337,7 @@ def banner_html(fichas):
         out.append(
             f'<li class="slide{" ativo" if i == 0 else ""}" data-i="{i}"{"" if i == 0 else " aria-hidden=\"true\""}>'
             f'<img src="looks/{pid}.jpg" alt="{e(f["nome"])}, aula de crochê de Aline Goes" {carga}>'
-            f'<div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">{e(f["nome"])}</p>'
+            f'<div class="slide-texto"><p class="miudo">Aula completa</p><p class="slide-nome">{e(NOME_NA_CAPA.get(pid, f["nome"]))}</p>'
             f'<a class="botao" {externo(f["acoes"][0]["u"])} tabindex="{0 if i == 0 else -1}">Comprar a aula</a></div></li>')
     pontos = "".join(
         f'<button type="button" class="ponto" data-i="{i}" aria-label="{e(fichas[pid]["nome"])}"{" aria-current=\"true\"" if i == 0 else ""}><span></span></button>'
@@ -370,7 +375,7 @@ def main():
     for f in os.listdir(os.path.join(RAIZ, "fonts")):
         if f != "Outfit-normal.woff2":
             shutil.copy(os.path.join(RAIZ, "fonts", f), os.path.join(SAIDA, "fonts", f))
-    grava("modelo-lookbook.html", "", "", partes)
+    grava("modelo-lookbook.html", "lookbook", "../", partes)
     grava("modelo-revista.html", "revista", "../", partes)
     car = carrosseis(fichas)
     slides, pontos = banner_html(fichas)
@@ -382,6 +387,8 @@ def main():
                    "BANNER": slides, "BANNER_PONTOS": pontos, "RODAPE_SITES": rodape_html(),
                    "ZAP": ZAP, "IG": IG, "YT": YT})
     grava("modelo-loja.html", "loja", "../", partes)
+    # A loja é a página inicial desde 04/12/2026 ("Aprovado", Aline); /loja/ continua valendo.
+    grava("modelo-loja.html", "", "", partes)
     open(os.path.join(SAIDA, ".nojekyll"), "w").write("")
     print(len(PECAS), "peças;", conta)
 
